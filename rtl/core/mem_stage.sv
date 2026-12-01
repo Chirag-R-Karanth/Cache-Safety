@@ -33,7 +33,8 @@ module mem_stage (
 	input  logic        d_ready,
 	input  logic [31:0] d_rdata,
 	// to WB
-	output core_pkg::memwb_t memwb
+	output core_pkg::memwb_t memwb,
+	output logic [3:0] dbg_cache
 );
 	import core_pkg::*;
 
@@ -130,7 +131,7 @@ module mem_stage (
 		.squash(squash),
 		.m_valid(d_valid), .m_addr(d_addr),
 		.m_wdata(d_wdata), .m_wstrb(d_wstrb),
-		.m_ready(d_ready), .m_rdata(d_rdata)
+		.m_ready(d_ready), .m_rdata(d_rdata), .dbg_cache(dbg_cache)
 	);
 
 	always_ff @(posedge clk or negedge rstn) begin
