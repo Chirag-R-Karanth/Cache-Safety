@@ -41,6 +41,8 @@ module tb_standalone;
         if (retired == 0 || cycles <= retired || load_services < 10 || load_misses != 2)
             $fatal(1, "invalid counters: cycles=%d retired=%d services=%d misses=%d",
                    cycles, retired, load_services, load_misses);
+        $display("SIM mode=%0d cycles=%0d retired=%0d load_services=%0d load_misses=%0d result=%08h led=%h",
+                 mode, cycles, retired, load_services, load_misses, result, led);
         frozen_cycles = cycles;
         repeat (20) @(negedge clk);
         if (cycles !== frozen_cycles) $fatal(1, "measurement did not freeze");
@@ -66,6 +68,11 @@ module tb_standalone;
             button = 0;
             check_run(2'(mode));
         end
+        clock_ready = 0;
+        repeat (3) @(negedge clk);
+        if (events[9:8] !== 2'b00 || led !== 0) $fatal(1, "clock loss did not reset");
+        clock_ready = 1;
+        check_run(3);
         $display("PASS tb_standalone (four mitigation modes)");
         $finish;
     end

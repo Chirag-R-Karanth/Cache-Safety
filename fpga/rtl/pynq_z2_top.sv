@@ -18,8 +18,12 @@ module pynq_z2_top (
     BUFG feedback_buffer (.I(feedback), .O(feedback_buf));
     BUFG clock_buffer (.I(clk_unbuffered), .O(clk));
 
-    always @(posedge clk)
-        lock_sync <= {lock_sync[0], locked};
+    // Assert reset on loss of lock even if the generated clock stops.
+    always @(posedge clk or negedge locked)
+        if (!locked)
+            lock_sync <= 2'b00;
+        else
+            lock_sync <= {lock_sync[0], 1'b1};
 
     wire [15:0] events;
     wire [31:0] retire_pc, data_addr, result, cycles, retired, load_services, load_misses;

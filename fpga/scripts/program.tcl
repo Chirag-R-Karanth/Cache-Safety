@@ -15,7 +15,10 @@ set targets [get_hw_targets -quiet $selector]
 if {[llength $targets] != 1} {
     error "Expected one JTAG target. Available: [get_hw_targets -quiet]"
 }
-open_hw_target [lindex $targets 0]
+set target [lindex $targets 0]
+# The debug clock is 25 MHz. Keep JTAG TCK below one quarter of it.
+set_property PARAM.FREQUENCY 6000000 $target
+open_hw_target $target
 set devices [get_hw_devices -quiet xc7z020*]
 if {[llength $devices] != 1} { error "Expected one XC7Z020 on the selected target" }
 set device [lindex $devices 0]
