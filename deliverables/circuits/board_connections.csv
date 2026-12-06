@@ -1,9 +1,9 @@
 signal,pin,direction,description
-PL reference,H16,input,125 MHz PHY-derived reference
-BTN0,D19,input,Reset
-SW0,M20,input,Disable speculative fill
-SW1,M19,input,Serialize branch
-LD0,R14,output,Retirement
-LD1,P14,output,Load service
-LD2,N16,output,Miss
-LD3,M14,output,Trap
+clk_125,H16,input,125 MHz reference
+btn0,D19,input,Reset button
+sw[0],M20,input,Disable speculative fill
+sw[1],M19,input,Serialize branch
+led[0],R14,output,Diagnostic LED 0
+led[1],P14,output,Diagnostic LED 1
+led[2],N16,output,Diagnostic LED 2
+led[3],M14,output,Diagnostic LED 3
