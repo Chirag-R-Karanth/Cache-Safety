@@ -1,0 +1,9 @@
+signal,pin,direction,description
+PL reference,H16,input,125 MHz PHY-derived reference
+BTN0,D19,input,Reset
+SW0,M20,input,Disable speculative fill
+SW1,M19,input,Serialize branch
+LD0,R14,output,Retirement
+LD1,P14,output,Load service
+LD2,N16,output,Miss
+LD3,M14,output,Trap
