@@ -1,0 +1,13 @@
+function [next,y]=step(u,valid)
+%#codegen
+request=u(1)~=0; match=u(2)~=0; fill=u(3)~=0;
+invalidate=u(4)~=0; spec=u(5)~=0; squash=u(6)~=0;
+disable=u(7)~=0; serialize=u(8)~=0;
+hit=request && match && valid~=0 && ~invalidate;
+miss=request && ~hit;
+blocked=fill && spec && (disable || serialize);
+accepted=fill && ~blocked && ~invalidate && ~squash;
+next=double((valid~=0 || accepted) && ~invalidate);
+% Squash does not clear an already accepted speculative fill.
+y=double([hit miss accepted blocked next~=0]);
+end

@@ -1,0 +1,6 @@
+# Simulink educational hardware models
+From MATLAB at repository root: addpath('simulink'); run_models
+Requires MATLAB and Simulink with MATLAB Function block support. Generates three SLX files, CSV traces and PNG timing plots in simulink/generated. No binary SLX is checked in; generators are the source.
+Open generated models and double-click Timing scope. Signals: hit, miss, accepted fill, blocked fill, next valid state. Sample time 1 is an abstract cycle, not measured seconds. Cycle 4 invalidates; cycle 5 attempts speculative fill; cycle 6 squashes and probes. Unmitigated model retains valid state; combined mitigation blocks fill. These are deterministic educational single-line models, not full RV32I, actual Spectre/Meltdown executions, or RTL-equivalent cache. Serialization is abstracted as blocking speculative fill, not a faithful model of production policy. No performance latency or IPC claims.
+For actual RTL use fpga/scripts/test.sh and Vivado build. HDL Coder may be used on a separately configured DUT subsystem; HDL Verifier co-simulation requires supported simulator and explicit port/clock mapping, not implemented here.
+Validation status: MATLAB/Simulink not executed by author; assertions are expected checks, not passed results. Generated files must be inspected locally.
