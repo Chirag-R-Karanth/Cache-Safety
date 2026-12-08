@@ -33,7 +33,14 @@ module core5 (
 	// eliminating the speculative window (serialization barrier / fence)
 	input  logic        serialize_branch,
 	// observability
-	output logic trap
+	output logic trap,
+	output logic dbg_retire,
+	output logic dbg_squash,
+	output logic dbg_mem_busy,
+	output logic dbg_speculating,
+	output logic [3:0] dbg_stage_valid,
+	output logic [31:0] dbg_retire_pc,
+	output logic [3:0] dbg_cache
 );
 	import core_pkg::*;
 
@@ -181,6 +188,13 @@ module core5 (
 	// trap = software traps (ecall/ebreak/illegal) or Phase 6 memory fault
 	assign trap = exec_trap_valid || fault_trap;
 
+	assign dbg_retire = memwb.valid && wb_first;
+	assign dbg_squash = squash;
+	assign dbg_mem_busy = mem_busy;
+	assign dbg_speculating = speculating;
+	assign dbg_stage_valid = {memwb.valid, exmem.valid, idex.valid, ifid.valid};
+	assign dbg_retire_pc = memwb.pc;
+
 	mem_stage u_mem (
 		.clk(clk), .rstn(rstn),
 		.exmem(exmem),
@@ -195,6 +209,6 @@ module core5 (
 		.d_valid(d_valid), .d_addr(d_addr),
 		.d_wdata(d_wdata), .d_wstrb(d_wstrb),
 		.d_ready(d_ready), .d_rdata(d_rdata),
-		.memwb(memwb)
+		.memwb(memwb), .dbg_cache(dbg_cache)
 	);
 endmodule

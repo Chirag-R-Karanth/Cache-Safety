@@ -99,3 +99,7 @@ squash-merged after tests pass; phase tags `v0.1-cache-sim` … `v1.0-final`.
 
 MIT — see [LICENSE](LICENSE). PicoRV32 fork retains its own license
 ([rtl/core/picorv32/COPYING](rtl/core/picorv32/COPYING)).
+
+## PYNQ-Z2 standalone FPGA
+
+Build and program the [standalone PL design](fpga/README.md) with Vivado and USB-JTAG. The guide covers the board connections, ILA captures, dashboard import and validation status.
