@@ -197,7 +197,6 @@ class node_researcher,node_pynq_fpga toneIndigo
 
 ## Documentation
 
-- [Project specification](docs/SPEC.md) — full master prompt / plan
 - [Threat model](docs/threat-model.md)
 - [Architecture](docs/architecture.md) — pipeline, cache org, diagrams
 - [Results](docs/results.md) — analytics & interpretation
