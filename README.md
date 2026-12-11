@@ -82,6 +82,119 @@ per-phase build reports and PR links.
 | Xilinx Vivado | PYNQ bitstream (Phase 8) |
 | PYNQ Python API | host-side overlay control |
 
+## Architecture
+
+```mermaid
+flowchart TD
+
+subgraph group_software_simulation["Software cache simulation"]
+  node_trace_generator["Trace generator<br/>[gen_traces.py]"]
+  node_trace_files["Trace files"]
+  node_cache_sim["Cache simulator<br/>[cache.cpp]"]
+  node_run_sweep["Design-space sweep<br/>[run_sweep.py]"]
+  node_analyse["Cache analysis charts<br/>[analyse.py]"]
+  node_sim_results[("Simulator results<br/>[run_summary.csv]")]
+end
+
+subgraph group_rtl_speculative_core["RTL speculative core"]
+  node_core5["Core5 top<br/>[core5.sv]"]
+  node_picorv32["PicoRV32 fork<br/>[picorv32.v]"]
+  node_fetch_stage["Fetch stage<br/>[fetch.sv]"]
+  node_decode_stage["Decode stage<br/>[decode.sv]"]
+  node_execute_stage["Execute stage<br/>[execute.sv]"]
+  node_mem_stage["Memory stage<br/>[mem_stage.sv]"]
+  node_csr_regfile["CSR and regfile<br/>[csr.sv]"]
+  node_predictor["BHT and BTB predictor<br/>[bht_2bit.sv]"]
+  node_l1_dcache["L1 data cache<br/>[l1_dcache.sv]"]
+  node_replacement["Replacement policies<br/>[replacement_lru.sv]"]
+end
+
+subgraph group_attacks_mitigations["Attacks and mitigations"]
+  node_spectre_attack["Spectre v1 attack<br/>[spectre_v1.S]"]
+  node_meltdown_attack["Meltdown attack<br/>[meltdown.S]"]
+  node_integration_tb["Integration testbench<br/>[tb_core.sv]"]
+  node_mitigation_report["Mitigation report"]
+  node_plot_spectre["Spectre plotter<br/>[plot_spectre.py]"]
+  node_attack_results[("Attack results<br/>[results.csv]")]
+end
+
+subgraph group_host_visualisation["Host visualisation"]
+  node_dashboard["Streamlit dashboard<br/>[dashboard.py]"]
+  node_pynq_overlay["PYNQ overlay<br/>[pynq_overlay.py]"]
+end
+
+node_researcher(("Researcher"))
+node_pynq_fpga["PYNQ-Z1/Z2 FPGA"]
+
+node_researcher -->|"runs simulator"| node_cache_sim
+node_researcher -->|"launches dashboard"| node_dashboard
+node_researcher -->|"runs comparisons"| node_mitigation_report
+node_trace_generator -->|"writes traces"| node_trace_files
+node_cache_sim -->|"reads traces"| node_trace_files
+node_run_sweep -->|"invokes binary"| node_cache_sim
+node_cache_sim -->|"writes metrics"| node_sim_results
+node_analyse -->|"reads CSVs"| node_sim_results
+node_run_sweep -->|"reads summaries"| node_sim_results
+node_core5 -.->|"extends fork"| node_picorv32
+node_core5 -.->|"executes pipeline"| node_fetch_stage
+node_fetch_stage -.->|"feeds decode"| node_decode_stage
+node_decode_stage -.->|"feeds execute"| node_execute_stage
+node_execute_stage -.->|"feeds memory"| node_mem_stage
+node_mem_stage -.->|"accesses cache"| node_l1_dcache
+node_fetch_stage -.->|"uses predictor"| node_predictor
+node_mem_stage -.->|"speculative fill"| node_l1_dcache
+node_l1_dcache -.->|"selects victim"| node_replacement
+node_core5 -.->|"tracks state"| node_csr_regfile
+node_mitigation_report -->|"invokes testbench"| node_integration_tb
+node_integration_tb -.->|"runs attacks"| node_spectre_attack
+node_integration_tb -.->|"runs attacks"| node_meltdown_attack
+node_mitigation_report -->|"writes comparison"| node_attack_results
+node_plot_spectre -->|"reads results"| node_attack_results
+node_dashboard -->|"reads probe"| node_pynq_overlay
+node_dashboard -->|"reads artifacts"| node_attack_results
+node_pynq_overlay -->|"replays artifacts"| node_attack_results
+node_pynq_overlay -->|"drives registers"| node_pynq_fpga
+node_integration_tb -.->|"simulates core"| node_core5
+
+click node_trace_generator "https://github.com/chirag-r-karanth/cache-safety/blob/main/sim/traces/gen_traces.py"
+click node_trace_files "https://github.com/chirag-r-karanth/cache-safety/blob/main/sim/traces/locality_demo.trace"
+click node_cache_sim "https://github.com/chirag-r-karanth/cache-safety/blob/main/sim/src/cache.cpp"
+click node_run_sweep "https://github.com/chirag-r-karanth/cache-safety/blob/main/scripts/run_sweep.py"
+click node_analyse "https://github.com/chirag-r-karanth/cache-safety/blob/main/scripts/analyse.py"
+click node_sim_results "https://github.com/chirag-r-karanth/cache-safety/blob/main/sim/results/demo/run_summary.csv"
+click node_core5 "https://github.com/chirag-r-karanth/cache-safety/blob/main/rtl/core/core5.sv"
+click node_picorv32 "https://github.com/chirag-r-karanth/cache-safety/blob/main/rtl/core/picorv32/picorv32.v"
+click node_fetch_stage "https://github.com/chirag-r-karanth/cache-safety/blob/main/rtl/core/fetch.sv"
+click node_decode_stage "https://github.com/chirag-r-karanth/cache-safety/blob/main/rtl/core/decode.sv"
+click node_execute_stage "https://github.com/chirag-r-karanth/cache-safety/blob/main/rtl/core/execute.sv"
+click node_mem_stage "https://github.com/chirag-r-karanth/cache-safety/blob/main/rtl/core/mem_stage.sv"
+click node_csr_regfile "https://github.com/chirag-r-karanth/cache-safety/blob/main/rtl/core/csr.sv"
+click node_predictor "https://github.com/chirag-r-karanth/cache-safety/blob/main/rtl/predictor/bht_2bit.sv"
+click node_l1_dcache "https://github.com/chirag-r-karanth/cache-safety/blob/main/rtl/cache/l1_dcache.sv"
+click node_replacement "https://github.com/chirag-r-karanth/cache-safety/blob/main/rtl/cache/replacement_lru.sv"
+click node_spectre_attack "https://github.com/chirag-r-karanth/cache-safety/blob/main/tests/asm/spectre_v1.S"
+click node_meltdown_attack "https://github.com/chirag-r-karanth/cache-safety/blob/main/tests/asm/meltdown.S"
+click node_integration_tb "https://github.com/chirag-r-karanth/cache-safety/blob/main/tb/integration/tb_core.sv"
+click node_mitigation_report "https://github.com/chirag-r-karanth/cache-safety/blob/main/scripts/mitigation_report.py"
+click node_plot_spectre "https://github.com/chirag-r-karanth/cache-safety/blob/main/scripts/plot_spectre.py"
+click node_attack_results "https://github.com/chirag-r-karanth/cache-safety/blob/main/results/results/spectre/results.csv"
+click node_dashboard "https://github.com/chirag-r-karanth/cache-safety/blob/main/host/dashboard.py"
+click node_pynq_overlay "https://github.com/chirag-r-karanth/cache-safety/blob/main/host/pynq_overlay.py"
+
+classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
+classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
+classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
+classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
+classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
+class node_trace_generator,node_trace_files,node_cache_sim,node_run_sweep,node_analyse,node_sim_results toneBlue
+class node_core5,node_picorv32,node_fetch_stage,node_decode_stage,node_execute_stage,node_mem_stage,node_csr_regfile,node_predictor,node_l1_dcache,node_replacement toneAmber
+class node_spectre_attack,node_meltdown_attack,node_integration_tb,node_mitigation_report,node_plot_spectre,node_attack_results toneMint
+class node_dashboard,node_pynq_overlay toneRose
+class node_researcher,node_pynq_fpga toneIndigo
+```
+
 ## Documentation
 
 - [Project specification](docs/SPEC.md) — full master prompt / plan
