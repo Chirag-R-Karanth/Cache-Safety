@@ -1,0 +1,21 @@
+* Cache hit = valid & tag_match. Educational static CMOS NAND + inverter.
+* Generic LEVEL=1 devices for logic demonstration ONLY; not a PDK or FPGA cell.
+VDD vdd 0 1.8
+VV v 0 PULSE(0 1.8 10n 50p 50p 10n 20n)
+VT t 0 PULSE(0 1.8 20n 50p 50p 20n 40n)
+MP1 nand v vdd vdd PM W=2u L=180n
+MP2 nand t vdd vdd PM W=2u L=180n
+MN1 nand v nmid 0 NM W=1u L=180n
+MN2 nmid t 0 0 NM W=1u L=180n
+MP3 hit nand vdd vdd PM W=2u L=180n
+MN3 hit nand 0 0 NM W=1u L=180n
+Cload hit 0 10f
+.model NM NMOS LEVEL=1 VTO=0.45 KP=100u LAMBDA=0.05
+.model PM PMOS LEVEL=1 VTO=-0.45 KP=50u LAMBDA=0.05
+.tran 20p 80n
+.control
+run
+wrdata cache_hit_transient.dat v(v) v(t) v(nand) v(hit)
+quit
+.endc
+.end
