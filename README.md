@@ -1,3 +1,4 @@
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25450070.svg)](https://doi.org/10.5281/zenodo.25452627)
 # Cache-Safety — Hardware Spectre/Meltdown Demonstration on FPGA
 
 Cycle-accurate cache simulator + speculative RV32I core (SystemVerilog) that
