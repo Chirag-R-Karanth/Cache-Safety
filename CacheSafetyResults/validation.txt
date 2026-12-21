@@ -1,0 +1,4 @@
+Vivado 2018.3
+Part xc7z020clg400-1
+max slack (ns) = 17.704
+min slack (ns) = 0.044

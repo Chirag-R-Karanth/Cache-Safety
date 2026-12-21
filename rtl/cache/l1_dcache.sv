@@ -48,7 +48,8 @@ module l1_dcache #(
 	output logic [31:0] m_wdata,
 	output logic [3:0]  m_wstrb,
 	input  logic        m_ready,
-	input  logic [31:0] m_rdata
+	input  logic [31:0] m_rdata,
+	output logic [3:0] dbg_cache
 );
 	localparam int SW = $clog2(SETS);
 	localparam int WW = $clog2(WAYS);
@@ -166,6 +167,13 @@ module l1_dcache #(
 			default: ;
 		endcase
 	end
+
+	// Passive observation of load service and refill decisions.
+	assign dbg_cache[0] = state_q == S_IDLE && req_valid && !req_we && hit;
+	assign dbg_cache[1] = state_q == S_IDLE && req_valid && !req_we && !hit;
+	assign dbg_cache[2] = state_q == S_FILL && m_ready && fill_word_last;
+	assign dbg_cache[3] = (dbg_cache[1] && disable_spec_fill && squash) ||
+	                      (dbg_cache[2] && disable_spec_fill && fill_squashed_q);
 
 	assign rsp_ready = (state_q == S_RESP);
 	assign rsp_rdata = rsp_rdata_q;

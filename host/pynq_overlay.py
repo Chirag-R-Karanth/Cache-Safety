@@ -98,37 +98,40 @@ class PynqOverlay:
         Mock mode: replays the saved Spectre trial-0 signature so the
         dashboard still renders without a board.
         """
-        if self.available:
-            return [self.read_probe(base + 16 * b) for b in range(count)]
-        return self._mock_probe_timings()
+        return self.probe_timings_with_source(base, count)[0]
 
-    def _mock_probe_timings(self) -> list[int]:
-        """Replay saved Spectre trial-0 latencies (offline fallback)."""
-        csv_path = ROOT / "results" / "spectre" / "results.csv"
-        latencies: list[int] = []
+    def probe_timings_with_source(self, base: int, count: int) -> tuple[list[int], str]:
+        if self.available:
+            return [self.read_probe(base + 16 * b) for b in range(count)], "Legacy PYNQ overlay"
+        csv_path = self.saved_artifacts()["spectre_results"]
         if csv_path.exists():
             try:
-                with open(csv_path, newline="") as f:
-                    for row in csv.DictReader(f):
-                        if int(row["trial"]) == 0:
-                            latencies.append(int(row["latency"]))
+                with csv_path.open(newline="") as f:
+                    latencies = {
+                        int(row["b"]): int(row["latency"])
+                        for row in csv.DictReader(f) if int(row["trial"]) == 0
+                    }
+                return [latencies[b] for b in range(count)], "Saved RTL simulation"
             except (OSError, KeyError, ValueError):
-                latencies = []
-        if len(latencies) >= 256:
-            return latencies[:256]
-        # Deterministic synthetic fallback: dip at byte 183.
-        return [12 if b != 183 else 5 for b in range(256)]
+                pass
+        return [12 if b != 183 else 5 for b in range(count)], "Synthetic fallback"
 
     # --------------------------------------------------------------- artifacts
     def saved_artifacts(self) -> dict[str, pathlib.Path]:
         """Return paths to saved experiment artifacts for the dashboard."""
-        return {
-            "spectre_signature": ROOT / "results" / "spectre" / "signature.svg",
-            "spectre_recovery": ROOT / "results" / "spectre" / "recovery.csv",
-            "spectre_results": ROOT / "results" / "spectre" / "results.csv",
-            "mitigations_comparison": ROOT / "results" / "mitigations" / "comparison.csv",
-            "mitigations_plot": ROOT / "results" / "mitigations" / "leakage_vs_overhead.svg",
+        artifacts = {
+            "spectre_signature": "spectre/signature.svg",
+            "spectre_recovery": "spectre/recovery.csv",
+            "spectre_results": "spectre/results.csv",
+            "mitigations_comparison": "mitigations/comparison.csv",
+            "mitigations_plot": "mitigations/leakage_vs_overhead.svg",
         }
+        paths = {}
+        for name, relative_path in artifacts.items():
+            current = ROOT / "results" / relative_path
+            archive = ROOT / "results" / "results" / relative_path
+            paths[name] = archive if not current.exists() and archive.exists() else current
+        return paths
 
     def summary(self) -> dict:
         """Human-readable summary of the overlay state."""
