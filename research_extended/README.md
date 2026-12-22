@@ -1,7 +1,0 @@
-# Cache-Safety research extensions
-
-These additions complement the existing Vivado, MATLAB, Simulink, and KiCad deliverables. No existing hardware outputs are replaced.
-
-- **R**: run `Rscript research_extended/R/analysis.R . /new/output` from the repository root. Base R only. R was not installed in the authoring environment; script not runtime tested. The paper's numerical charts use independent Python analysis of archived data.
-- **OpenROAD**: the registered two-way 24-bit tag lookup is a bounded design slice, **not** a full cache macro or RV32I implementation. Install OpenROAD-flow-scripts and its Nangate45 platform, then from ORFS `flow/` run `make DESIGN_CONFIG=/absolute/path/to/Cache-Safety/research_extended/openroad/config.mk`. The 10 ns clock and 40% utilization are design targets, not achieved results. Review generated synthesis, floorplan, placement, routing, timing, and DRC reports. No OpenROAD executable was available, so no DEF/GDS or timing data were generated.
-- **VLSI**: six-transistor NAND + inverter implements one way's valid-and-match logic. Run `python research_extended/vlsi/verify_switch.py` to reproduce the verified truth table. Run `ngspice -b research_extended/vlsi/cache_hit.cir` in a new work directory for an illustrative transient analysis. Generic MOS models, not calibrated PDK devices. ngspice was unavailable. The switch-level truth table is not an analog transient, extracted layout, or timing result.
