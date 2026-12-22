@@ -110,9 +110,9 @@ source,capture_id,capture_sha256,bitstream_sha256,clock_hz,mode,cycles,retired,l
 Use `hardware_ila` for `source`, a unique capture ID, and the SHA-256 of the raw ILA CSV and programmed bitstream. Use `25000000` for `clock_hz`. Map the switch bits to a decimal mode (0–3) and use decimal for all counts and the LED mask. Enter the result as eight hex digits without a prefix. Include only captured completions. The importer checks the schema and numeric ranges. Hashes and the source declaration come from the operator.
 
 ```sh
-streamlit run host/dashboard.py
+# Integrated dashboard: see draft PR #17 and the historical prod branch.
 # Choose Standalone hardware CSV and upload the measurement summary.
-python3 host/dashboard.py --hardware-csv build/captures/measurements.csv --export build/hardware.html
+# The hardware-only branch keeps host/hardware_csv.py and its tests.
 ```
 
 The dashboard labels saved RTL simulation, legacy overlay readings, and the legacy synthetic fallback. The standalone hardware view stays empty until a valid capture summary is supplied.
@@ -131,4 +131,4 @@ The dashboard labels saved RTL simulation, legacy overlay readings, and the lega
 
 The Yosys 7-series mapping estimated 6,687 logic cells and reported 10,548 flip-flops. This count covers the standalone subsystem, with the board-level MMCM and ILA excluded. Vivado utilization and timing are pending.
 
-Run `fpga/scripts/test.sh` and `python3 -m unittest discover -s host/tests -v` from the repository root. Run the existing `make test` in a disposable checkout if you need to preserve experiment files in your working tree. The existing RISC-V regression regenerates some results.
+Run `fpga/scripts/test.sh` and `python3 -m unittest discover -s host/tests -v` from the repository root. Run the main-branch `make test` in a separate disposable checkout if you need to preserve experiment files in your working tree. The existing RISC-V regression regenerates some results.

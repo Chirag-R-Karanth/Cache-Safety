@@ -1,7 +1,7 @@
 # Hardware execution: PYNQ-Z2 (Windows or Linux)
 ## A. No board required
 1. Install Vivado with Zynq-7000 device support and ILA IP. Open Vivado Tcl Shell or source settings64.sh on Linux.
-2. Clone and select prod: git clone -b prod https://github.com/Chirag-R-Karanth/Cache-Safety.git ; cd Cache-Safety.
+2. Clone and select hardware: git clone -b hardware https://github.com/Chirag-R-Karanth/Cache-Safety.git ; cd Cache-Safety.
 3. In Bash with Icarus installed run bash fpga/scripts/test.sh. Expect PASS for local memory and standalone, SIM rows for modes 0–3 (mode 3 repeats after clock loss). Expected result 00013be1, LED 7, two load miss decisions. Stop on failure.
 4. From a Vivado-enabled shell run:
 ```
@@ -15,6 +15,6 @@ Use a new output directory on retry. If synthesis fails inspect project runs/syn
 8. Program from root: vivado -mode batch -source fpga/scripts/program.tcl -tclargs build/pynq-z2. If no target, check cable, jumpers, power, drivers and Hardware Manager connection. If multiple targets use documented target glob.
 9. In Hardware Manager associate matching standalone.ltx; JTAG 6 MHz. Set ILA trigger rising events[9], near end of 1024-sample buffer. Set SW1/SW0 mode 00, hold BTN0 at least 50 ms, arm ILA, release reset. Expect LEDs 0–2 on, LED3 off, result 00013be1. If no capture check MMCM lock/reference clock, reset and trigger. H16 reference is PHY-derived even with Ethernet unplugged; verify experimentally.
 10. Repeat modes 01,10,11. Export raw ILA CSV per run; preserve original and hash. Compare cycles, retired, load services, misses and result to same-commit SIM logs. Service and miss counts can overlap. Follow fpga/README.md for exact probe mapping and dashboard schema. Do not claim attack execution on board: fixed diagnostic ROM only.
-11. Run streamlit run host/dashboard.py; select Standalone hardware CSV and upload only genuine capture summaries. Independently repeat or review raw captures. Mark board validation complete only after all checks pass.
+11. Run `python3 -m unittest discover -s host/tests -v` to check the hardware CSV parser. For the integrated dashboard, use the historical `prod` branch (PR #17) and only genuine capture summaries. Independently repeat or review raw captures. Mark board validation complete only after all checks pass.
 ## Status
 PR #17 reports simulation and supplemental Yosys checks; Vivado and physical validation remain pending until evidence exists. No SD card needed. See fpga/README.md for pin map and detailed sources.
