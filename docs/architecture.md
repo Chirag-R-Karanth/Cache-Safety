@@ -1,8 +1,6 @@
 # Architecture
 
-> Status: **Phase 3 — BHT/BTB predictor + late-resolving branch squash
-> complete.** Phase 4 adds the L1 data cache; see [build reports](build-reports/)
-> for incremental updates.
+> This document records the core's staged design. See [results](results.md) and [build reports](build-reports/) for historical implementation evidence.
 
 ## Overview
 
@@ -104,15 +102,10 @@ response.
   Phase 5 Flush+Reload probe. `tb_core` wires it to static 0 regs that
   tests can poke.
 
-## Mitigations (Phase 7, toggleable parameters)
+## Mitigations (Phase 7)
 
-| Param | Mechanism |
-|---|---|
-| `MIT_SPEC_BARRIER` | insert speculation barrier (fence.i-style) after bounds-check branches |
-| `MIT_CHECK_BEFORE_FORWARD` | privilege/bounds check completes before result forwards |
-| `MIT_FILL_ON_COMMIT` | cache lines only fill when instruction retires |
+The archived comparison evaluates speculative-fill restriction (`DISABLE_SPEC_FILL`) and branch serialization (`SERIALIZE_BRANCH`); see [results](results.md) for the exact workload-specific outcomes. These are educational mechanisms, not a production security guarantee.
 
-## SoC / host
+## FPGA and host
 
-Phase 8: PYNQ block design wraps `soc_top` as custom IP; `host/pynq_overlay.py`
-drives it and streams probe data to the Streamlit dashboard.
+The standalone PYNQ-Z2 diagnostic deployment is maintained on the [hardware branch](https://github.com/Chirag-R-Karanth/Cache-Safety/tree/hardware). The main-branch host dashboard replays archived simulation artifacts when no compatible overlay is available. The fixed FPGA ROM is not the transient-execution experiment.
