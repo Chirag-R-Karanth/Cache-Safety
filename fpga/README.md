@@ -115,7 +115,7 @@ Use `hardware_ila` for `source`, a unique capture ID, and the SHA-256 of the raw
 # The hardware-only branch keeps host/hardware_csv.py and its tests.
 ```
 
-The dashboard labels saved RTL simulation, legacy overlay readings, and the legacy synthetic fallback. The standalone hardware view stays empty until a valid capture summary is supplied.
+The integrated dashboard on the historical `prod` branch labels saved RTL simulation, legacy overlay readings and the synthetic fallback; its standalone hardware view requires a valid summary.
 
 ## Validation status
 
@@ -129,6 +129,6 @@ The dashboard labels saved RTL simulation, legacy overlay readings, and the lega
 | Vivado synthesis, implementation, DRC, timing, utilization and artifact generation | Pending local Vivado run |
 | USB-JTAG programming, ILA readout and independent board validation | Pending physical PYNQ-Z2 |
 
-The Yosys 7-series mapping estimated 6,687 logic cells and reported 10,548 flip-flops. This count covers the standalone subsystem, with the board-level MMCM and ILA excluded. Vivado utilization and timing are pending.
+The Yosys 7-series mapping estimated 6,687 logic cells and reported 10,548 flip-flops. This count covers the standalone subsystem, with the board-level MMCM and ILA excluded. Archived Vivado 2018.3 timing, utilization, DRC and route reports are retained in [evidence/vivado](../evidence/vivado/). The archived validation summary reports setup slack 17.704 ns and hold slack 0.044 ns. These are historical reports, not a fresh validation.
 
 Run `fpga/scripts/test.sh` and `python3 -m unittest discover -s host/tests -v` from the repository root. Run the main-branch `make test` in a separate disposable checkout if you need to preserve experiment files in your working tree. The existing RISC-V regression regenerates some results.
