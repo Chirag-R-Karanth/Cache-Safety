@@ -1,13 +1,13 @@
 # Base R reproducible analysis of the archived simulator and RTL CSVs.
-# Usage from repository root: Rscript research/analysis.R . new-output-dir
+# Usage from repository root: Rscript analysis.R . new-output-dir
 args <- commandArgs(trailingOnly=TRUE)
 stopifnot(length(args)==2)
 root <- args[1]; out <- args[2]
 if (dir.exists(out)) stop("Choose a new output directory")
 dir.create(out, recursive=TRUE)
-r <- read.csv(file.path(root,"results/results/spectre/recovery.csv"))
-s <- read.csv(file.path(root,"results/results/spectre/results.csv"))
-m <- read.csv(file.path(root,"results/results/mitigations/comparison.csv"))
+r <- read.csv(file.path(root,"results/spectre/recovery.csv"))
+s <- read.csv(file.path(root,"results/spectre/results.csv"))
+m <- read.csv(file.path(root,"results/mitigations/comparison.csv"))
 w <- read.csv(file.path(root,"sim/results/sweep/comparison.csv"))
 stopifnot(nrow(s)==nrow(r)*256, !anyDuplicated(s[c("trial","b")]), all(is.finite(s$latency)))
 gap <- r$min_other_latency-r$secret_latency
