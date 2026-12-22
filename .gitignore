@@ -36,3 +36,14 @@ fpga/bitstreams/*.bin
 .idea/
 .DS_Store
 *.vvp
+
+# Local Vivado / MATLAB / Simulink generated files
+*.wdb
+*.jou
+*.log
+*.slxc
+slprj/
+*.autosave
+*.xpr
+*.srcs/
+usage_statistics_webtalk.*

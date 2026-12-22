@@ -1,5 +1,7 @@
 # Results
 
+> Historical recorded simulation results. This cleanup did not rerun the experiments. The archived RTL files now use the canonical `results/` paths; regenerate in a separate checkout to preserve the saved data.
+
 > Every chart is generated from saved raw data under `sim/results/`
 > and `results/` (see `docs/ANALYSIS_PLAYBOOK.md` for the reproducibility rules).
 
@@ -158,7 +160,7 @@ fastest probe line equals the secret byte (7/7 recovered); secret
 latency is 5 cycles vs 12 cycles for every other candidate.
 
 **Interpretation:** the secret is unambiguously distinguishable —
-5-cycle hit vs 12-cycle miss, a 7× timing gap. Recovery is 100% across
+5-cycle hit vs 12-cycle miss, a 7-cycle timing separation (2.4× latency ratio). Recovery is 100% across
 all trials, so the signal is not a fluke of one secret value. The
 attack works end-to-end in simulation against the speculative core.
 
