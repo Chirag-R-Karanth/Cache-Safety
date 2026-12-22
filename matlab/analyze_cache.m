@@ -4,7 +4,7 @@ root=fileparts(fileparts(mfilename('fullpath')));
 if nargin==0, out=tempname(fullfile(root,'build')); end
 if isfolder(out), error('Choose a new output directory'); end
 mkdir(out);
-base=fullfile(root,'results','results');
+base=fullfile(root,'results');
 R=readtable(fullfile(base,'spectre','recovery.csv'));
 S=readtable(fullfile(base,'spectre','results.csv'));
 M=readtable(fullfile(base,'mitigations','comparison.csv'),'TextType','string');
